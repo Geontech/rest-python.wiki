@@ -43,4 +43,11 @@ In code, extending the `RedhawkDevice` would be similar to this:
 
 ## A Working Example:
 
-See [GenericGPS](https://gist.github.com/btgoodwin/c3e4248bdd0ee969c78d)
+See [GenericGPS](https://gist.github.com/btgoodwin/c3e4248bdd0ee969c78d).
+
+In some other entity, it can be created using a similar method to the getting a regular `RedhawkDevice` from the `Redhawk` service:
+
+    var domain = Redhawk.getDomain('REDHAWK_DEV');
+    var gps = domain.getDevice(someDeviceId, theManagerId, 'GenericGPS');
+
+> **NOTE:** This implementation looks for a property structure: `position: { 'position::latitude': 0.0, 'position::longitude': 0.0 }`.  If this property is found, the factory sets isMovable to `true` indicating one can use the `setPosition` method to move the GPS via `configure`.  This is useful if you have a `dummy demo` -type of GPS Device purely for mocking up your UI. 
