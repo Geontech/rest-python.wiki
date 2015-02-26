@@ -16,15 +16,19 @@ So in this example, we let `user` find the first domain ID, and have `Redhawk` g
 
 # redhawk-services.js
 
-This file is the definitive base module, named `RedhawkServices`, of what your application should be extending.  It provides the `Redhawk` service for fetching `RedhawkDomain` (or its extensions, by name) using `getDomain` and defines those various base factories like `RedhawkDeviceManager` and the like.
+This file is the definitive base module, named `RedhawkServices`, of what your application should be extending.  It provides the `Redhawk` service for fetching a `RedhawkDomain` (or its extensions, by name) using `getDomain` and defines those various base factories like `RedhawkDeviceManager`.
 
 Generally speaking, the main factory entities all share a common design pattern as discussed [here](https://github.com/Geontech/rest-python/wiki/Modularizing-with-Factories).  The high-level anatomy lesson though is that whatever structure you see returned from `/redhawk/rest` results in properties on the factory.  These properties are not necessarily up-to-date immediately which is why every factory has a `$promise` property.  Promises are how AngularJS handles asynchronous operation:
 
     obj.$promise.then(function(result) { /* success */}, function(result) { /* fail */ });
 
-Constantly polling this object and occasionally not getting what you expect is why every factory exposes at least one method: `_updateFinished`.  This method is called every time the factory reloads its model from the server (i.e., RESTful, polling updates).  From that method one can generate and maintain convenience properties to simplify UI development, or perform any other kind of task...other than calling `_reload` on it to begin the cycle again.  No, bad scientist.
+Constantly polling this object and occasionally not getting what you expect is...
 
-Moreover all of the `get???` methods on `Redhawk` and `RedhawkDomain` that provide access to the factories have an optional last string argument called `factoryName`.  Using this name, one can spawn application-specific factories to more conveniently represent the system to the UI.
+> Insert pun about empty promises here...
+
+This is why every factory exposes at least one method: `_updateFinished`.  This method is called every time the factory reloads its model from the server (i.e., RESTful, polling updates).  From that method one can generate and maintain convenience properties to simplify UI development, or perform other tasks...other than calling `_reload` on it to begin the cycle again.  No, bad scientist.
+
+Moreover all of the `get<Factory>` methods on `Redhawk` and `RedhawkDomain` that provide access to the factories have an optional last string argument called `factoryName`.  Using this name, one can spawn application-specific factories to more conveniently represent the system to the UI.  Again, see [here](https://github.com/Geontech/rest-python/wiki/Modularizing-with-Factories) for a run-down of the process.
 
 ## RedhawkDomain
 
@@ -32,8 +36,16 @@ Wait...Why would you want to extend the Redhawk Domain factory?
 
 Chiefly, if you wish to tap ODM Channel event messages coming across the web socket to more easily update your UI.  In addition to `_updateFinished`, this factory also exposes `on_connect` and `on_msg` functions.  Implementing `on_msg` with a method prepared to receive JSON-formatted event messages will give you access to the associated channel.
 
-This factory also exposes the top-level constructors callbacks, for example, `getDeviceManager`.  Like the `Redhawk.getDomain` method, passing a final argument as a string
+This factory also exposes the top-level constructors callbacks, for example, `getDeviceManager`.  Like the `Redhawk.getDomain` method, passing a final argument, `factoryName`, allows you to spawn your own extensions of those entities.
+
+> **NOTE:** The `Redhawk` service and `RedhawkDomain` factories are written to cache objects you create by their unique IDs.   Therefore you cannot `Redhawk.getDomain('REDHAWK_DEV', 'UnicornMonitor')` followed by `Redhawk.getDomain('REDHAWK_DEV')` and expect to get the default `RedhawkDomain` on the second call.
 
 # redhawk-config-service.js
 
-This service exposes some simple methods that map back to the `/redhawk/rest/<yadda>` handlers in the Tornado server.  Some have arguments, others do not.  Compare each to those handlers found in `/rest` and it becomes plain how these are integrated.  A HTTP GET results in a call to a request handler's `get` method, etc.  Very straight-forward.
+This service exposes some simple methods that map back to the `/redhawk/rest/<yadda>` handlers and socket interfaces in the Tornado server.  Some have arguments, others do not.  Compare each to those handlers found in `/rest` and it becomes plain how these are integrated.  A HTTP GET results in a call to a request handler's `get` method, etc.  Very straight-forward.
+
+# Other Useful Elements
+
+With a growing knowledge of AngularJS, the above should be enough to help the community get oriented with what is a fairly robust, and simple web-based UI client framework.  One of the great layout tools, Twitter Bootstrap, is available for AngularJS and is included in the basic example.  See [here](http://angular-ui.github.io/bootstrap/) and [here](http://getbootstrap.com/) for some great overviews on how to integrate some great features to save your team time on creating gorgeous layouts.
+
+> **NOTE:** The documentation at `getbootstrap.com` may not apply to the AngularJS version; the two are out-of-date from one another slightly.
