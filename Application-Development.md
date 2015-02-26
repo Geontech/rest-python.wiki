@@ -1,0 +1,33 @@
+# Getting Started
+
+The purpose of this guide is to provide a general context for client-side application efforts.  Besides gaining familiarity with JavaScript and AngularJS, this document is not intended to be __the__ API definition since at this time none exists from those who developed and released any of these examples on which our repository was spawned.  Instead, consider this document a combination _best guess_ married with what we know from our own development.
+
+> **NOTE:** Remember you can crawl the RESTful model's JSON-formatted structures by pointing your browser to `http://your_host:your_port/redhawk/rest`.  Then index into the URL using what you know to be unique (Domain names, Device IDs, etc.).  It generally follows an `list->id->attribute->list->...` format.  This can often prove a useful reminder that your component's properties are actually a list of objects rather than a dictionary (using their unique IDs), for example.
+
+## The Basic Example
+
+A (very) basic example of a client-side app is provided at `client/examples/basic`.  To use it, link or copy the `basic` directory into `apps` and run `bower install` from `apps/basic`.  You can then point your browser to `http://host:port/apps/basic` to view this (extremely trivial) example.  If everything has gone well, it will simply be a white page stating: _Connected to: <some domain name>_.
+
+Perhaps the best __Step One__ moment is creating and declaring the app in AngularJS.  In `js/app.js` we declare a module with our application name, `ExampleApp`.  This name is also referenced in the `index.html` line 67 using the `ng-app="ExampleApp"` attribute directive.  Within that `<div>` container is a view marked with the `ng-view` attribute directive -- this is where AngularJS be effectively running your app.
+
+Back in the `ExampleApp` module at line 6, you see a `.config` for the `$routeProvider`.  This is how AngularJS is instructed to select which of the view templates to draw in the `ng-view`.  In this case, we only have the one (painfully trivial) view found in `views/example.html`.  When the app loads, if no other path is present, it will redirect into this default view using the specified controller instance.
+
+Since the controller is also declared within this module, it is not called out in the module's own dependencies (lines 2-4).  Its definition can be seen starting at line 16 with a dependency list including `$scope`, `user`, and `Redhawk`.  The first provides access to the scope of the example view (i.e., what items to expose to one another between the HTML and your JavaScript, JS, controller).  The second is a common design pattern found between the `rtl-demo-client` and `admin-console`.  The third, `Redhawk`, is a simple service which provides a view of which domains are available and then instantiating them (`getDomain`).  So in this example, we let `user` find the first domain ID, and have `Redhawk` get its `RedhawkDomain` factory representation for us as soon as that happens (`$scope.$watch`).
+
+## redhawk-services.js
+
+This file is the definitive base module, named `RedhawkServices`, of what your application should be extending.  It provides the `Redhawk` service for fetching `RedhawkDomain` (or its extensions, by name) using `getDomain` and defines those various base factories like `RedhawkDeviceManager` and the like.
+
+Generally speaking, the main factory entities all share a common design pattern as discussed [here](https://github.com/Geontech/rest-python/wiki/Modularizing-with-Factories).  The high-level anatomy lesson though is that whatever structure you see returned from `/redhawk/rest` results in properties on the factory.  These properties are not necessarily up-to-date immediately which is why every factory has a `$promise` property.  Promises are how AngularJS handles asynchronous operation:
+
+    obj.$promise.then(function(result) { /* success */}, function(result) { /* fail */ });
+
+Constantly polling this object and occasionally not getting what you expect is why every factory exposes at least one method: `_updateFinished`.  This method is called every time the factory reloads its model from the server (i.e., RESTful, polling updates).  From that method one can generate and maintain convenience properties to simplify UI development, or perform any other kind of task...other than calling `_reload` on it to begin the cycle again.  No, bad scientist.
+
+### RedhawkDomain
+
+Wait...Why would you want to extend the Redhawk Domain factory?  Chiefly, if you wish to tap ODM Channel event messages coming across the web socket to more easily update your UI.  In addition to `_updateFinished`, this factory also exposes 
+
+## redhawk-config-service.js
+
+This service exposes some simple methods that map back to the `/redhawk/rest/<yadda>` handlers in the Tornado server.  Some have arguments, others do not.  Compare each to those handlers found in `/rest` and it becomes plain how these are integrated.  A HTTP GET results in a call to a request handler's `get` method, etc.  Very straight-forward.
