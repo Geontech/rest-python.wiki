@@ -2,7 +2,7 @@
 
 The following are some lessons learned in developing a more advanced set of UIs using our `rest-python` fork's features.  
 
-### Do not `delete` Objects
+### Do Not `delete` Objects
 
 The way the client-side is written at this time, it has no sense of garbage collection.  Instead it caches restful references on-demand into a map/dictionary.  If in your client application (i.e., not a Waveform) you see an event signifying your `RedhawkDeviceManager` has gone down, for example, one might be inclined to do the following:
 
