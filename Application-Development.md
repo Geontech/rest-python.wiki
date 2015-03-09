@@ -38,7 +38,7 @@ Chiefly, if you wish to tap ODM Channel event messages coming across the web soc
 
 This factory also exposes the top-level constructors callbacks, for example, `getDeviceManager`.  Like the `Redhawk.getDomain` method, passing a final argument, `factoryName`, allows you to spawn your own extensions of those entities.
 
-> **NOTE:** The `Redhawk` service and `RedhawkDomain` factories are written to cache objects you create by their unique IDs.   Therefore you cannot `Redhawk.getDomain('REDHAWK_DEV', 'UnicornMonitor')` followed by `Redhawk.getDomain('REDHAWK_DEV')` and expect to get the default `RedhawkDomain` on the second call.
+> **NOTE:** The `Redhawk` service and `RedhawkDomain` factories are written to cache objects you create by their unique IDs _plus_ the factory name.   Therefore you **can** `Redhawk.getDomain('REDHAWK_DEV', 'UnicornMonitor')` followed by `Redhawk.getDomain('REDHAWK_DEV')` and expect to get the both the default `RedhawkDomain` and `UnicornMonitor` representations of the same Domain resource.
 
 # redhawk-config-service.js
 
