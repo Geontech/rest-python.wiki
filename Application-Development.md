@@ -14,6 +14,26 @@ Since the controller is also declared within this module, it is not called out i
 
 So in this example, we let `user` find the first domain ID, and have `Redhawk` get its `RedhawkDomain` factory representation for us as soon as that happens (`$scope.$watch`).  The other `$scope.$watch` monitors the Domain's `RedhawkEventChannel` which at this time only supports the `ODM_Channel`.  Bring a Device Manager on/offline.  A bulleted list will begin to populate with the messages.
 
+# Google Maps Example
+
+Following the same train of thought as the [Basic Example](#The-Basic-Example), the Google Maps example imports the AngularJS `ngMap` wrapper and projects any `GenericGPS`-compatible Redhawk Devices against it.  If you understand the layout of the Basic Example, this example will seem fairly complex by comparison.
+
+Like the Basic Example, the primary controller, `GMapExampleController`, watches the `user.domain` and connects to the first REDHAWK Domain it can find.  Then it creates a `RedhawkEventChannel` to tap incoming messages from the ODM and IDM Channels.  These are monitored for `DEVICE_MANAGER` entrances and `DEVICE` departures.  Note the 2-second delay observed from the time the event fires to when the controller makes REST requests for those announcements (`js/app.js`, lines 68-84).  
+
+The time is somewhat arbitrarily chosen and is ultimately for allowing the Python back-end to _catch up_ to the event announcements.  Your results will vary; making this a globally configurable `.value()` may not be a bad idea if your system is large or contains many networked resources.
+
+Next, it watches for the first valid reference to the Domain's `deviceManagers` map occurs and lazily scans for any Device that can be represented by the `GenericGPS` factory (`js/app.js`, lines 101-109).  After this first pass, all updates are event-driven using the aforementioned `RedhawkEventChannel`.
+
+## Google Maps
+
+The AngularJS Google Maps wrapper has some interesting quirks and will not replace the actual Google Maps implementation (according to the developer).  Despite the quirks though, it is quite an wrapper to use.
+
+The `map` attribute on the controller scope is filled with various fields and options which are defined [here](http://angular-ui.github.io/angular-google-maps/#!/api) and [here](https://developers.google.com/maps/documentation/javascript/).  The former is the API reference for ngMap and the latter is for Google Maps itself.  It takes a little bit of both to get this example to work.
+
+The ngMap interface primarily describes these simple structures on `map`, like the `markers` list and the `api` handle, which allow one to easily insert more elements into the UI by marrying them to the HTML wrapper elements (`views/example.html` lines 23-28 for markers vs. 11-20 for a pop-up window).  The Google Maps API reference on the other hand helps flesh out the various options for each element and provides a way to create useful structures (`js/app.js` lines 188, 192-194).
+
+One of the first lessons learned is to ensure the view container for the map has both width and height (the latter must be explicitly stated).  See `css/site.css` lines 4-7 for example, and note the column width (Bootstrap CSS) specified in `views/example.html` on line 3.  These ensure the map spans the full width of the container and is 600 pixels tall.
+
 # redhawk-services.js
 
 This file is the definitive base module, named `RedhawkServices`, of what your application should be extending.  It provides the `Redhawk` service for fetching a `RedhawkDomain` (or its extensions, by name) using `getDomain` and defines those various base factories like `RedhawkDeviceManager`.
