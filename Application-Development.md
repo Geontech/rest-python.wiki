@@ -34,6 +34,12 @@ The ngMap interface primarily describes these simple structures on `map`, like t
 
 One of the first lessons learned is to ensure the view container for the map has both width and height (the latter must be explicitly stated).  See `css/site.css` lines 4-7 for example, and note the column width (Bootstrap CSS) specified in `views/example.html` on line 3.  These ensure the map spans the full width of the container and is 600 pixels tall.
 
+# Frontend Tuner Interface Example
+
+The `client/examples/fei-tuner` example showcases a series of custom controllers and directives to build a control panel for manipulating any FEI Tuner-capable Devices found in a Domain.  Like the Basic and Google Maps examples, this example has a single main controller driving the view (`FeiTunerController`).  It also includes an example Bootstrap modal view for creating allocations (driven by a separate controller).  Finally, it also shows an alternative method (compared to the Google Maps example) for capturing events to maintain the client-side model by wrapping the `RedhawkDomain` with a factory extension which sniffs out the FEI Tuner devices in the system.  
+
+The amount of code for what sounds like such an innocuous task may look a little heavy-handed, but this was really meant to be a fairly feature-complete example of using these restful interface additions (allocation, etc.).  That said, if the Google Maps example makes sense, this should straight forward as well.
+
 # redhawk-services.js
 
 This file is the definitive base module, named `RedhawkServices`, of what your application should be extending.  It provides the `Redhawk` service for fetching a `RedhawkDomain` (or its extensions, by name) using `getDomain` and defines those various base factories like `RedhawkDeviceManager`.
